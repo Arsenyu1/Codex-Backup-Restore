@@ -23,22 +23,26 @@
 
 ## Скачать приложение
 
-Готовый автономный EXE для Windows x64 собирается автоматически через GitHub Actions.
+<div align="center">
 
-1. Откройте вкладку **Actions**.
-2. Выберите последний успешный запуск **Build Windows Desktop App**.
-3. Внизу страницы откройте **Artifacts**.
-4. Скачайте `Codex-Backup-Restore-Desktop-v1.2.0-win-x64`.
+[![Download EXE](https://img.shields.io/badge/Download-Windows%20x64%20EXE-2563EB?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Arsenyu1/Codex-Backup-Restore/releases)
+[![Releases](https://img.shields.io/badge/GitHub-Releases-18181B?style=for-the-badge&logo=github)](https://github.com/Arsenyu1/Codex-Backup-Restore/releases)
 
-В комплект входят:
-- `Codex-Backup-Restore.exe` — автономная программа, .NET Runtime отдельно устанавливать не требуется;
-- `SHA256.txt` — контрольная сумма EXE;
-- `README.md` — краткая инструкция.
+</div>
 
-Исходный код после декодирования также публикуется отдельным артефактом `Codex-Backup-Restore-Source-v1.2.0`.
+Готовые дистрибутивы размещаются в разделе [**Releases**](https://github.com/Arsenyu1/Codex-Backup-Restore/releases), в блоке **Assets**.
+
+| Файл | Назначение |
+| :--- | :--- |
+| `Codex-Backup-Restore.exe` | Автономное приложение Windows x64 |
+| `Codex-Backup-Restore-Desktop-v1.2.0-win-x64.zip` | EXE, инструкция и контрольная сумма |
+| `Codex-Backup-Restore-Source-v1.2.0.zip` | Исходный код и файлы проекта |
+| `SHA256.txt` | Контрольная сумма EXE |
+
+Для обычного использования достаточно скачать и запустить EXE. Отдельная установка .NET Runtime не требуется.
 
 > [!WARNING]
-> Приложение пока не подписано цифровым сертификатом издателя. Windows SmartScreen может показать предупреждение о неизвестном издателе. Скачивайте программу только из Actions этого репозитория и проверяйте SHA-256.
+> EXE не подписан цифровым сертификатом издателя. Windows SmartScreen может показать предупреждение. Используйте официальный раздел Releases этого проекта и проверяйте SHA-256. Сборка прошла успешно; запуск интерфейса и сквозное восстановление на реальном Windows-ПК пока не подтверждены.
 
 ## Интерфейс и возможности
 
@@ -97,7 +101,7 @@
 dotnet publish desktop/CodexBackupRestore.csproj -c Release -r win-x64 --self-contained true -o publish
 ```
 
-GitHub Actions выполняет декодирование и сборку автоматически при изменениях в `desktop/`.
+GitHub Actions выполняет декодирование и сборку автоматически при изменениях в `desktop/`. Для загрузки готового приложения используйте раздел Releases.
 
 ---
 
