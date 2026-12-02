@@ -6,6 +6,8 @@
 
 **Desktop backup and migration utility for Codex on Windows**
 
+**Создатель: ArsNet** · [Telegram @pearwine](https://t.me/pearwine)
+
 ![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![Codex](https://img.shields.io/badge/Target-Codex-18181B?style=for-the-badge)
 ![Desktop](https://img.shields.io/badge/Edition-GUI%20Desktop-2563EB?style=for-the-badge)
@@ -23,6 +25,8 @@
 
 ## Скачать приложение
 
+Текущая исправленная версия: **v1.2.1** (публикуется после прохождения проверок сборки).
+
 <div align="center">
 
 [![Download EXE](https://img.shields.io/badge/Download-Windows%20x64%20EXE-2563EB?style=for-the-badge&logo=windows&logoColor=white)](https://github.com/Arsenyu1/Codex-Backup-Restore/releases)
@@ -35,16 +39,18 @@
 | Файл | Назначение |
 | :--- | :--- |
 | `Codex-Backup-Restore.exe` | Автономное приложение Windows x64 |
-| `Codex-Backup-Restore-Desktop-v1.2.0-win-x64.zip` | EXE, инструкция и контрольная сумма |
-| `Codex-Backup-Restore-Source-v1.2.0.zip` | Исходный код и файлы проекта |
+| `Codex-Backup-Restore-Desktop-v1.2.1-win-x64.zip` | EXE, инструкция и контрольная сумма |
+| `Codex-Backup-Restore-Source-v1.2.1.zip` | Исходный код и файлы проекта |
 | `SHA256.txt` | Контрольная сумма EXE |
 
 Для обычного использования достаточно скачать и запустить EXE. Отдельная установка .NET Runtime не требуется.
 
 > [!WARNING]
-> EXE не подписан цифровым сертификатом издателя. Windows SmartScreen может показать предупреждение. Используйте официальный раздел Releases этого проекта и проверяйте SHA-256. Сборка прошла успешно; запуск интерфейса и сквозное восстановление на реальном Windows-ПК пока не подтверждены.
+> EXE не подписан цифровым сертификатом издателя. Windows SmartScreen может показать предупреждение. Используйте официальный раздел Releases этого проекта и проверяйте SHA-256. Публикация новой версии проходит автоматические проверки в Windows CI. Проверка с реальными пользовательскими данными и на конкретном ПК отдельно не подтверждена.
 
 ## Интерфейс и возможности
+
+В версии 1.2.1 переработана компоновка страниц и сохранение состояния; добавлены авторство ArsNet и кликабельная ссылка на Telegram.
 
 - **Обзор:** состояние профиля Codex, число локальных SQLite-баз, время последнего изменения и статус процессов Codex.
 - **Резервная копия:** автоматическое обнаружение профиля, создание переносимого ZIP и индивидуального `Codex-Restore.bat`.
@@ -101,12 +107,12 @@
 dotnet publish desktop/CodexBackupRestore.csproj -c Release -r win-x64 --self-contained true -o publish
 ```
 
-GitHub Actions выполняет декодирование и сборку автоматически при изменениях в `desktop/`. Для загрузки готового приложения используйте раздел Releases.
+GitHub Actions выполняет декодирование, сборку и автоматические проверки интерфейса и искусственного профиля. В декодированном архиве исходников достаточно выполнить `dotnet publish` без декодирования. Для загрузки готового приложения используйте раздел Releases.
 
 ---
 
 <div align="center">
 
-**[Arsenyu1](https://github.com/Arsenyu1)** · Automation · Developer Tools
+**Создатель: [ArsNet](https://github.com/Arsenyu1)** · [Telegram @pearwine](https://t.me/pearwine) · Automation · Developer Tools
 
 </div>

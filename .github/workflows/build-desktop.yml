@@ -1,75 +1,87 @@
-name: Build Windows Desktop App
+name: Build and publish Desktop v1.2.1
 
 on:
   push:
     branches: [main]
     paths:
-      - 'desktop/**'
       - '.github/workflows/build-desktop.yml'
+      - 'desktop/**'
+      - 'Fix-Desktop.ps1'
       - 'Decode-Source.ps1'
-      - 'README.md'
-      - 'CHANGELOG.md'
+      - 'tests/**'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: desktop-build-v121
+  cancel-in-progress: false
 
 jobs:
   build:
-    name: Publish self-contained Windows x64 EXE
     runs-on: windows-latest
+    timeout-minutes: 18
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up .NET 8
-        uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-
-      - name: Decode bundled source files
+      - name: Decode and patch source
         shell: pwsh
         run: ./Decode-Source.ps1
-
-      - name: Publish single-file application
+      - name: Compile
         shell: pwsh
         run: |
-          dotnet publish desktop/CodexBackupRestore.csproj `
-            --configuration Release `
-            --runtime win-x64 `
-            --self-contained true `
-            --output publish `
-            -p:PublishSingleFile=true `
-            -p:IncludeNativeLibrariesForSelfExtract=true `
-            -p:EnableCompressionInSingleFile=true `
-            -p:DebugType=None `
-            -p:DebugSymbols=false
-
-      - name: Prepare distribution packages
+          dotnet publish desktop/CodexBackupRestore.csproj -c Release -r win-x64 --self-contained true -o publish -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false
+          if ($LASTEXITCODE -ne 0) { throw 'Compilation failed' }
+      - name: Exercise all five UI pages
         shell: pwsh
         run: |
-          if (-not (Test-Path publish/Codex-Backup-Restore.exe)) { throw 'EXE was not produced.' }
+          $report=Join-Path $PWD 'ui-test.txt'
+          $p=Start-Process -FilePath (Join-Path $PWD 'publish/Codex-Backup-Restore.exe') -ArgumentList @('--self-test', ('"' + $report + '"')) -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'UI test timed out' }
+          if (Test-Path $report) { Get-Content $report }
+          if ($p.ExitCode -ne 0 -or -not (Test-Path $report) -or -not ((Get-Content $report -Raw).StartsWith('PASS:'))) { throw 'UI self-test failed' }
+      - name: Backup, verify and restore synthetic Codex workspace
+        shell: pwsh
+        run: |
+          python tests/engine_fixture.py
+          if ($LASTEXITCODE -ne 0) { throw 'Synthetic backup/restore test failed' }
+      - name: Prepare distribution
+        shell: pwsh
+        run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item publish/Codex-Backup-Restore.exe dist/Codex-Backup-Restore.exe
-          Copy-Item README.md dist/README.md
-          $hash = (Get-FileHash dist/Codex-Backup-Restore.exe -Algorithm SHA256).Hash
-          Set-Content -Path dist/SHA256.txt -Value "$hash  Codex-Backup-Restore.exe" -Encoding ascii
-          Compress-Archive -Path dist/Codex-Backup-Restore.exe,dist/README.md,dist/SHA256.txt -DestinationPath Codex-Backup-Restore-Desktop-v1.2.0-win-x64.zip -Force
-
-          New-Item -ItemType Directory -Force -Path source-package/desktop/Assets | Out-Null
-          Copy-Item desktop/Program.cs,desktop/EnginePackage.bat,desktop/CodexBackupRestore.csproj source-package/desktop/
+          Copy-Item publish/Codex-Backup-Restore.exe dist/
+          Copy-Item README.md dist/
+          $hash=(Get-FileHash dist/Codex-Backup-Restore.exe -Algorithm SHA256).Hash
+          Set-Content dist/SHA256.txt "$hash  Codex-Backup-Restore.exe" -Encoding ascii
+          Compress-Archive -Path dist/Codex-Backup-Restore.exe,dist/README.md,dist/SHA256.txt -DestinationPath Codex-Backup-Restore-Desktop-v1.2.1-win-x64.zip -Force
+          New-Item -ItemType Directory -Force -Path source-package/desktop/Assets,source-package/tests | Out-Null
+          Copy-Item desktop/Program.cs,desktop/Layout.cs,desktop/EnginePackage.bat,desktop/CodexBackupRestore.csproj source-package/desktop/
           Copy-Item desktop/Assets/Codex.ico source-package/desktop/Assets/
-          Copy-Item Decode-Source.ps1,README.md,CHANGELOG.md source-package/
-          Compress-Archive -Path source-package/* -DestinationPath Codex-Backup-Restore-Source-v1.2.0.zip -Force
-
-      - name: Upload executable and source
-        uses: actions/upload-artifact@v4
+          Copy-Item README.md,CHANGELOG.md source-package/
+          Copy-Item tests/engine_fixture.py source-package/tests/
+          Compress-Archive -Path source-package/* -DestinationPath Codex-Backup-Restore-Source-v1.2.1.zip -Force
+      - uses: actions/upload-artifact@v4
         with:
-          name: Codex-Backup-Restore-Desktop-v1.2.0-win-x64
+          name: Codex-Backup-Restore-Desktop-v1.2.1-win-x64
           path: |
             dist/Codex-Backup-Restore.exe
             dist/SHA256.txt
-            Codex-Backup-Restore-Desktop-v1.2.0-win-x64.zip
-            Codex-Backup-Restore-Source-v1.2.0.zip
+            Codex-Backup-Restore-Desktop-v1.2.1-win-x64.zip
+            Codex-Backup-Restore-Source-v1.2.1.zip
+            ui-test.txt
           if-no-files-found: error
-          retention-days: 30
+      - name: Publish GitHub release after tests pass
+        shell: pwsh
+        run: |
+          gh release view v1.2.1 *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host 'v1.2.1 already exists; not overwriting'; exit 0 }
+          gh release create v1.2.1 dist/Codex-Backup-Restore.exe dist/SHA256.txt Codex-Backup-Restore-Desktop-v1.2.1-win-x64.zip Codex-Backup-Restore-Source-v1.2.1.zip --target "${{ github.sha }}" --title "Codex Backup & Restore Desktop v1.2.1 - ArsNet" --notes-file docs/release-v1.2.1.md --draft
+          if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }
+          gh release edit v1.2.1 --draft=false --latest
+          if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }
