@@ -1,0 +1,75 @@
+name: Build Windows Desktop App
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/**'
+      - '.github/workflows/build-desktop.yml'
+      - 'Decode-Source.ps1'
+      - 'README.md'
+      - 'CHANGELOG.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Publish self-contained Windows x64 EXE
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Decode bundled source files
+        shell: pwsh
+        run: ./Decode-Source.ps1
+
+      - name: Publish single-file application
+        shell: pwsh
+        run: |
+          dotnet publish desktop/CodexBackupRestore.csproj `
+            --configuration Release `
+            --runtime win-x64 `
+            --self-contained true `
+            --output publish `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:EnableCompressionInSingleFile=true `
+            -p:DebugType=None `
+            -p:DebugSymbols=false
+
+      - name: Prepare distribution packages
+        shell: pwsh
+        run: |
+          if (-not (Test-Path publish/Codex-Backup-Restore.exe)) { throw 'EXE was not produced.' }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item publish/Codex-Backup-Restore.exe dist/Codex-Backup-Restore.exe
+          Copy-Item README.md dist/README.md
+          $hash = (Get-FileHash dist/Codex-Backup-Restore.exe -Algorithm SHA256).Hash
+          Set-Content -Path dist/SHA256.txt -Value "$hash  Codex-Backup-Restore.exe" -Encoding ascii
+          Compress-Archive -Path dist/Codex-Backup-Restore.exe,dist/README.md,dist/SHA256.txt -DestinationPath Codex-Backup-Restore-Desktop-v1.2.0-win-x64.zip -Force
+
+          New-Item -ItemType Directory -Force -Path source-package/desktop/Assets | Out-Null
+          Copy-Item desktop/Program.cs,desktop/EnginePackage.bat,desktop/CodexBackupRestore.csproj source-package/desktop/
+          Copy-Item desktop/Assets/Codex.ico source-package/desktop/Assets/
+          Copy-Item Decode-Source.ps1,README.md,CHANGELOG.md source-package/
+          Compress-Archive -Path source-package/* -DestinationPath Codex-Backup-Restore-Source-v1.2.0.zip -Force
+
+      - name: Upload executable and source
+        uses: actions/upload-artifact@v4
+        with:
+          name: Codex-Backup-Restore-Desktop-v1.2.0-win-x64
+          path: |
+            dist/Codex-Backup-Restore.exe
+            dist/SHA256.txt
+            Codex-Backup-Restore-Desktop-v1.2.0-win-x64.zip
+            Codex-Backup-Restore-Source-v1.2.0.zip
+          if-no-files-found: error
+          retention-days: 30
