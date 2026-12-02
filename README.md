@@ -4,15 +4,12 @@
 
 ### Your projects. Your conversations. Your next PC.
 
-**Переносимое резервное копирование проектов и истории Codex для Windows**
+**Portable backup and migration utility for Codex on Windows**
 
 ![Windows](https://img.shields.io/badge/Platform-Windows-0078D4?style=for-the-badge&logo=windows&logoColor=white)
 ![Codex](https://img.shields.io/badge/Target-Codex-18181B?style=for-the-badge)
-![BAT](https://img.shields.io/badge/Automation-BAT-475569?style=for-the-badge)
-![ZIP](https://img.shields.io/badge/Archive-ZIP-0F766E?style=for-the-badge)
-![Prototype](https://img.shields.io/badge/Status-Prototype-EAB308?style=for-the-badge)
-
-[Возможности](#-возможности) · [Как это работает](#-как-это-работает) · [Тестирование](#-тестирование) · [English](#english)
+![Automation](https://img.shields.io/badge/Automation-BAT-475569?style=for-the-badge)
+![Archive](https://img.shields.io/badge/Archive-ZIP-0F766E?style=for-the-badge)
 
 </div>
 
@@ -20,104 +17,74 @@
 
 ## О проекте
 
-**Codex Backup & Restore** — локальный инструмент автоматизации резервного копирования и миграции рабочего окружения Codex между компьютерами под управлением Windows.
+**Codex Backup & Restore** — проект утилиты для резервного копирования и переноса локального рабочего окружения Codex между компьютерами под управлением Windows.
 
-Цель проекта — сохранить не только файлы, но и доступную локальную историю диалогов, структуру проектов и привязки чатов при смене компьютера или расположения рабочих папок.
+Основная задача — упростить перенос проектов, доступной локальной истории чатов и связей между ними при смене компьютера или расположения рабочих папок.
 
-## ✦ Возможности
+## Возможности проекта
 
-| | Функция | Описание |
+| | Возможность | Назначение |
 | :---: | :--- | :--- |
-| 📦 | **One-click backup** | Запуск резервного копирования с рабочего стола через BAT-файл |
-| 💬 | **Chat history** | Сохранение доступной локальной истории чатов |
-| 🗂️ | **Project structure** | Сохранение проектов и связей с диалогами |
-| 🔄 | **Portable restore** | Восстановление на другом Windows-ПК с выбором путей |
-| 🛡️ | **Safety checks** | Проверка архива и отдельное сохранение существующей истории перед её заменой с подтверждением |
-| 📁 | **Versioned backups** | Новая папка для каждого запуска резервного копирования |
+| 📦 | **Backup** | Создание переносимого архива локальных данных |
+| 💬 | **Chat history** | Сохранение доступной локальной истории диалогов |
+| 🗂️ | **Project structure** | Перенос структуры проектов и связей с чатами |
+| 🔄 | **Restore** | Восстановление на другом Windows-ПК с выбором расположения |
+| 🛡️ | **Safety checks** | Проверка архива и защита существующих данных перед восстановлением |
+| ⚙️ | **Automation** | Запуск операций с помощью BAT-файлов |
 
-## ⚙️ Как это работает
+## Как устроен процесс
 
 ```mermaid
 flowchart TD
-    A["Исходный ПК · Windows"] --> B["Codex-Backup.bat"]
-    B --> C["Codex-Backup.zip"]
-    B --> D["Codex-Restore.bat"]
-    C --> E["Новый ПК · Windows"]
-    D --> E
-    E --> F["Проверка архива и выбор пути"]
-    F --> G["Восстановление проектов"]
-    F --> H["Восстановление истории"]
-    G --> I["Связи проектов и чатов"]
-    H --> I
+    A["Исходный ПК · Windows"] --> B["Backup script"]
+    B --> C["Portable archive"]
+    C --> D["Новый ПК · Windows"]
+    E["Restore script"] --> D
+    D --> F["Выбор расположения"]
+    F --> G["Восстановление рабочего окружения"]
 ```
 
-### 01 / Backup
+### Резервное копирование
 
-Запустить `Codex-Backup.bat` на исходном компьютере. Каждый запуск создаёт новый комплект восстановления:
+Пользователь запускает BAT-файл. Утилита формирует архив, предназначенный для переноса на другой компьютер.
 
-```text
-Desktop/
-└── Codex Backups/
-    └── Codex-<timestamp>/
-        ├── Codex-Backup.zip
-        └── Codex-Restore.bat
-```
+### Перенос
 
-### 02 / Transfer
+Архив и скрипт восстановления копируются на целевой Windows-ПК.
 
-Перенести два файла на новый компьютер в одну папку. Войти в тот же аккаунт Codex и полностью закрыть приложение перед восстановлением.
+### Восстановление
 
-### 03 / Restore
+После закрытия Codex запускается скрипт восстановления. Пользователь выбирает расположение данных и выполняет предложенные шаги.
 
-Запустить `Codex-Restore.bat`, выбрать расположение проектов и следовать инструкциям. Если на новом компьютере уже существует локальная история, инструмент запрашивает подтверждение перед её заменой и сохраняет отдельную резервную копию.
+## Технические принципы
 
-## 🧪 Тестирование
+- Локальная обработка данных без публикации пользовательской истории в репозитории.
+- Переносимость между компьютерами с различающимися путями к рабочим папкам.
+- Проверка целостности архива перед восстановлением.
+- Осторожная работа с уже существующими локальными данными.
+- Отсутствие привязки к конкретному имени пользователя Windows.
 
-<div align="center">
+## Статус
 
-| **3** | **15** | **2** |
-| :---: | :---: | :---: |
-| проекта | чатов с сохранёнными привязками | файла в комплекте |
+Репозиторий предназначен для описания и развития проекта. Перед использованием конкретной версии необходимо ознакомиться с составом файлов, инструкцией и ограничениями этой версии.
 
-</div>
-
-**Контрольное восстановление: 2 декабря 2026 г.**
-
-Согласно журналу разработки, тест проводился в отдельном локальном профиле с изменёнными путями к проектам. Привязки всех 15 чатов к трём проектам сохранились.
-
-Это результат конкретного теста, а не гарантия совместимости со всеми версиями приложения.
-
-## 🔒 Безопасность и ограничения
-
-- Архив может содержать конфиденциальную информацию, исходный код и историю переписки. Храните его в защищённом месте.
-- У шести старых архивных чатов в исходных данных сохранились только метаданные. Инструмент не может восстановить отсутствующее содержимое.
-- Перед восстановлением рекомендуется сохранить независимую копию существующих данных.
-- Совместимость с будущими версиями и изменениями внутренних форматов Codex отдельно не проверена.
-- Это независимый пользовательский проект, не официальный инструмент OpenAI.
+Совместимость с будущими версиями Codex и изменениями форматов локальных данных требует отдельной проверки.
 
 > [!IMPORTANT]
-> Репозиторий пока содержит документацию проекта. Оригинальные BAT-файлы не опубликованы. Пользовательские архивы и приватная история не входят в репозиторий.
-
----
+> Не загружайте в этот репозиторий резервные архивы, локальные базы данных Codex, переписку, исходный код частных проектов, токены, пароли или другие персональные и конфиденциальные данные. Репозиторий содержит только материалы самого инструмента и общую документацию.
 
 ## English
 
-**Codex Backup & Restore** is an independent Windows automation prototype for backing up and migrating local Codex projects, available chat history, and project-to-chat associations.
+**Codex Backup & Restore** is a Windows utility project designed to simplify backup and migration of a local Codex workspace, including available chat history, project folders, and their associations.
 
-The workflow generates a portable ZIP archive and a restoration script. The destination directory can be selected on the target PC. Existing local history is backed up separately before replacement, subject to confirmation.
+The intended workflow uses a backup script to create a portable archive and a restore script to help migrate the workspace to another Windows computer with different folder paths.
 
-A development test recorded on December 2, 2026 reported successful preservation of three projects and 15 associated chats in a separate local profile using different paths. Some older archived chats retained metadata only.
-
-**Status:** Documentation showcase. Original scripts are not included yet.
+The repository is for the utility's source code and general documentation only. Personal backups, local databases, conversations, credentials, and private project files must not be committed.
 
 ---
 
 <div align="center">
 
-**Developed by [Arsenyu1](https://github.com/Arsenyu1)**
-
-Automation · Developer Tools · Data Portability
-
-2026
+**[Arsenyu1](https://github.com/Arsenyu1)** · Automation · Developer Tools
 
 </div>
