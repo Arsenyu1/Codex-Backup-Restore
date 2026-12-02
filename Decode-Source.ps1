@@ -15,25 +15,10 @@ function Expand-GzipBase64([string]$Source, [string]$Destination) {
 $programPath = Join-Path $Root 'desktop\Program.cs'
 Expand-GzipBase64 (Join-Path $Root 'desktop\Program.cs.gz.b64') $programPath
 $program = Get-Content -LiteralPath $programPath -Raw
-$old = @'
-        stack = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(26, 10), BackColor = AppBg, Margin = Padding.Empty };
-        scroll.Controls.Add(stack);
-        void ResizeStack()
-        {
-            stack.Width = Math.Max(690, scroll.ClientSize.Width - 52);
-        }
-'@
-$new = @'
-        var pageStack = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(26, 10), BackColor = AppBg, Margin = Padding.Empty };
-        stack = pageStack;
-        scroll.Controls.Add(pageStack);
-        void ResizeStack()
-        {
-            pageStack.Width = Math.Max(690, scroll.ClientSize.Width - 52);
-        }
-'@
-if (-not $program.Contains($old)) { throw 'Expected CreatePageStack source fragment was not found.' }
-$program = $program.Replace($old, $new)
+if (-not $program.Contains('stack = new FlowLayoutPanel')) { throw 'CreatePageStack source fragment was not found.' }
+$program = $program.Replace('stack = new FlowLayoutPanel', 'var pageStack = new FlowLayoutPanel')
+$program = $program.Replace('scroll.Controls.Add(stack);', 'stack = pageStack;' + [Environment]::NewLine + '        scroll.Controls.Add(pageStack);')
+$program = $program.Replace('stack.Width = Math.Max(690, scroll.ClientSize.Width - 52);', 'pageStack.Width = Math.Max(690, scroll.ClientSize.Width - 52);')
 $program = $program.Replace('Enabled ? TextColor : TextMuted', 'Enabled ? TextColor : Color.FromArgb(145, 161, 183)')
 Set-Content -LiteralPath $programPath -Value $program -NoNewline -Encoding utf8
 
