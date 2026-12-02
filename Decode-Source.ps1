@@ -25,3 +25,4 @@ Set-Content -LiteralPath $programPath -Value $program -NoNewline -Encoding utf8
 $iconEncoded = (Get-Content -LiteralPath (Join-Path $Root 'desktop\Assets\Codex.ico.b64') -Raw).Trim()
 [IO.File]::WriteAllBytes((Join-Path $Root 'desktop\Assets\Codex.ico'), [Convert]::FromBase64String($iconEncoded))
 Write-Host 'Desktop source files decoded and prepared.' -ForegroundColor Green
+& (Join-Path $Root 'Fix-Desktop.ps1') -Root $Root
