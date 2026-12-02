@@ -1,0 +1,18 @@
+# Build output
+**/bin/
+**/obj/
+/publish/
+/dist/
+*.user
+*.suo
+
+# Compressed source payloads are intentionally tracked.
+# User data — never commit local backups or Codex databases
+Codex Backups/
+Codex-Transfers/
+Codex-Backup.zip
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.jsonl
+*.log
