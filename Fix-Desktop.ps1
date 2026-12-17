@@ -13,7 +13,7 @@ function Remove-Section([string]$start,[string]$end) {
     $script:s=$script:s.Remove($a,$b-$a)
 }
 Replace-Exact 'internal sealed class MainForm : Form' 'internal sealed partial class MainForm : Form'
-Replace-Exact 'private const string AppVersion = "1.2.0";' 'private const string AppVersion = "1.2.1";'
+Replace-Exact 'private const string AppVersion = "1.2.0";' 'private const string AppVersion = "1.3.0";'
 Replace-Exact 'private static void Main()' 'private static int Main(string[] args)'
 Replace-Exact '        Application.Run(new MainForm());' @'
         if (args.Length == 2 && args[0] == "--self-test")

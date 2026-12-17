@@ -26,3 +26,5 @@ $iconEncoded = (Get-Content -LiteralPath (Join-Path $Root 'desktop\Assets\Codex.
 [IO.File]::WriteAllBytes((Join-Path $Root 'desktop\Assets\Codex.ico'), [Convert]::FromBase64String($iconEncoded))
 Write-Host 'Desktop source files decoded and prepared.' -ForegroundColor Green
 & (Join-Path $Root 'Fix-Desktop.ps1') -Root $Root
+
+& (Join-Path $Root 'Update-Engine.ps1') -Root $Root

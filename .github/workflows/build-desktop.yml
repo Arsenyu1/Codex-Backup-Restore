@@ -1,4 +1,4 @@
-name: Build and publish Desktop v1.2.1
+name: Build and publish Desktop v1.3.0
 
 on:
   push:
@@ -8,6 +8,7 @@ on:
       - 'desktop/**'
       - 'Fix-Desktop.ps1'
       - 'Decode-Source.ps1'
+      - 'Update-Engine.ps1'
       - 'tests/**'
   workflow_dispatch:
 
@@ -15,7 +16,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: desktop-build-v121
+  group: desktop-build-v130
   cancel-in-progress: false
 
 jobs:
@@ -59,29 +60,29 @@ jobs:
           Copy-Item README.md dist/
           $hash=(Get-FileHash dist/Codex-Backup-Restore.exe -Algorithm SHA256).Hash
           Set-Content dist/SHA256.txt "$hash  Codex-Backup-Restore.exe" -Encoding ascii
-          Compress-Archive -Path dist/Codex-Backup-Restore.exe,dist/README.md,dist/SHA256.txt -DestinationPath Codex-Backup-Restore-Desktop-v1.2.1-win-x64.zip -Force
+          Compress-Archive -Path dist/Codex-Backup-Restore.exe,dist/README.md,dist/SHA256.txt -DestinationPath Codex-Backup-Restore-Desktop-v1.3.0-win-x64.zip -Force
           New-Item -ItemType Directory -Force -Path source-package/desktop/Assets,source-package/tests | Out-Null
-          Copy-Item desktop/Program.cs,desktop/Layout.cs,desktop/EnginePackage.bat,desktop/CodexBackupRestore.csproj source-package/desktop/
+          Copy-Item desktop/Program.cs,desktop/Layout.cs,desktop/SafeOperations.cs,desktop/EnginePackage.bat,desktop/CodexBackupRestore.csproj source-package/desktop/
           Copy-Item desktop/Assets/Codex.ico source-package/desktop/Assets/
           Copy-Item README.md,CHANGELOG.md source-package/
           Copy-Item tests/engine_fixture.py source-package/tests/
-          Compress-Archive -Path source-package/* -DestinationPath Codex-Backup-Restore-Source-v1.2.1.zip -Force
+          Compress-Archive -Path source-package/* -DestinationPath Codex-Backup-Restore-Source-v1.3.0.zip -Force
       - uses: actions/upload-artifact@v4
         with:
-          name: Codex-Backup-Restore-Desktop-v1.2.1-win-x64
+          name: Codex-Backup-Restore-Desktop-v1.3.0-win-x64
           path: |
             dist/Codex-Backup-Restore.exe
             dist/SHA256.txt
-            Codex-Backup-Restore-Desktop-v1.2.1-win-x64.zip
-            Codex-Backup-Restore-Source-v1.2.1.zip
+            Codex-Backup-Restore-Desktop-v1.3.0-win-x64.zip
+            Codex-Backup-Restore-Source-v1.3.0.zip
             ui-test.txt
           if-no-files-found: error
       - name: Publish GitHub release after tests pass
         shell: pwsh
         run: |
-          gh release view v1.2.1 *> $null
-          if ($LASTEXITCODE -eq 0) { Write-Host 'v1.2.1 already exists; not overwriting'; exit 0 }
-          gh release create v1.2.1 dist/Codex-Backup-Restore.exe dist/SHA256.txt Codex-Backup-Restore-Desktop-v1.2.1-win-x64.zip Codex-Backup-Restore-Source-v1.2.1.zip --target "${{ github.sha }}" --title "Codex Backup & Restore Desktop v1.2.1 - ArsNet" --notes-file docs/release-v1.2.1.md --draft
+          gh release view v1.3.0 *> $null
+          if ($LASTEXITCODE -eq 0) { Write-Host 'v1.3.0 already exists; not overwriting'; exit 0 }
+          gh release create v1.3.0 dist/Codex-Backup-Restore.exe dist/SHA256.txt Codex-Backup-Restore-Desktop-v1.3.0-win-x64.zip Codex-Backup-Restore-Source-v1.3.0.zip --target "${{ github.sha }}" --title "Codex Backup & Restore Desktop v1.3.0 - ArsNet" --notes-file docs/release-v1.3.0.md --draft
           if ($LASTEXITCODE -ne 0) { throw 'Release creation failed' }
-          gh release edit v1.2.1 --draft=false --latest
+          gh release edit v1.3.0 --draft=false --latest
           if ($LASTEXITCODE -ne 0) { throw 'Release publication failed' }

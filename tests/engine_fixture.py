@@ -30,7 +30,8 @@ settings = {
     "project-order": [local_id],
     "app-server-project-id-by-legacy-project-id-by-host": {"local:"+str(source):{local_id:server_id}},
     "thread-project-assignments": {thread:{"projectKind":"local","projectId":local_id}},
-    "projectless-thread-ids": []
+    "projectless-thread-ids": [],
+    "fixture-machine-preference": {"old": True}
 }
 for key,val in settings.items(): db.execute("INSERT INTO settings VALUES (?,?,?)",("global",key,json.dumps(val)))
 db.commit(); db.close()
@@ -84,3 +85,31 @@ assert db.execute("SELECT path FROM project_roots WHERE project_id=?",(server_id
 db.close()
 assert (project/"sample.txt").read_text(encoding="utf-8")=="synthetic project only"
 print("PASS: synthetic profile backup, SHA-256, verification, restore, project files and chat associations.")
+
+assert not (target/".codex-global-state.json").exists(), "Legacy global JSON was restored"
+assert not (target/".codex-global-state.json.bak").exists(), "Legacy global JSON backup was restored"
+with sqlite3.connect(target/".codex-global-state.sqlite") as db:
+    assert db.execute("SELECT COUNT(*) FROM settings WHERE key='fixture-machine-preference'").fetchone()[0]==0
+    assert db.execute("SELECT COUNT(*) FROM settings WHERE key='local-projects'").fetchone()[0]==1
+print("PASS: safe global settings filtering.")
+
+# Corrupt a JSONL record in a synthetic copy; update hash to test syntax checks independently.
+bad_work,bad_env=stage("invalid-jsonl")
+bad_archive=bad_work/"Codex-Backup.zip"
+replacement=bad_work/"replacement.zip"
+with zipfile.ZipFile(bad_archive) as src, zipfile.ZipFile(replacement,"w",compression=zipfile.ZIP_DEFLATED) as dst:
+    changed=False
+    for entry in src.infolist():
+        data=src.read(entry)
+        if entry.filename.startswith("BackupData/codex/sessions/") and entry.filename.endswith(".jsonl"):
+            data=b'{"broken":'
+            changed=True
+        dst.writestr(entry,data)
+assert changed, "Synthetic session missing from backup"
+os.replace(replacement,bad_archive)
+bad_env["CODEX_PACKAGE_SHA256"]=hashlib.sha256(bad_archive.read_bytes()).hexdigest().upper()
+cmd=["powershell.exe","-NoLogo","-NoProfile","-NonInteractive","-ExecutionPolicy","Bypass","-File",str(bad_work/"Restore.ps1"),"-VerifyOnly","-Profile",str(root/"unused-invalid")]
+bad=subprocess.run(cmd,cwd=bad_work,env=bad_env,timeout=240,capture_output=True,text=True,errors="replace")
+assert bad.returncode!=0 and "Invalid JSON" in (bad.stdout+bad.stderr), bad.stdout+bad.stderr
+assert not (root/"unused-invalid").exists()
+print("PASS: malformed JSONL rejected without profile changes.")

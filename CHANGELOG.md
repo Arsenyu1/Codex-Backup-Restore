@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.3.0 — Safe restore
+
+- Added a Close Codex / ChatGPT action with graceful shutdown and separate forced-close confirmation.
+- Added JSON and JSONL validation to archive verification and pre-commit staging.
+- Restore keeps target global JSON and imports project registration keys rather than old machine preferences.
+- Existing archives remain supported; histories are replaced, not merged. Existing profile rollback remains available.
+- Actual app startup compatibility must still be verified.
+
 ## 1.2.1 — ArsNet UI hotfix
 
 - Rebuilt page layout and navigation to prevent blank content and clipping.

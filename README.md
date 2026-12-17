@@ -1,3 +1,5 @@
+> **v1.3.0:** Close Codex / ChatGPT from Overview. Verify before Restore; JSON/JSONL syntax, SQLite integrity and project membership are checked. Restore preserves the target global JSON and imports selected project settings. Existing history is replaced, not merged. Keep your original archive and profile rollback until the app opens successfully. SHA-256 proves identity only when compared with an independently saved hash.
+
 <div align="center">
 
 # ◈ Codex Backup & Restore

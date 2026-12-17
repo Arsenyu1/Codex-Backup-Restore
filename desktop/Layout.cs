@@ -199,7 +199,10 @@ internal sealed partial class MainForm
         overviewProfilePath.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right; overviewProfilePath.AutoEllipsis = true; profile.Controls.Add(overviewProfilePath);
         var openFolder = PrimaryButton("Открыть папку",145,34,20,77);
         openFolder.Click += (_, _) => { if (!string.IsNullOrWhiteSpace(detectedProfile) && Directory.Exists(detectedProfile)) Process.Start(new ProcessStartInfo("explorer.exe") { Arguments = "\"" + detectedProfile + "\"", UseShellExecute = true }); };
-        profile.Controls.Add(openFolder); stack.Controls.Add(profile);
+        profile.Controls.Add(openFolder);
+        var closeCodex = PrimaryButton("Закрыть Codex / ChatGPT", 220, 34, 178, 77);
+        closeCodex.Click += async (_, _) => await CloseCodexAsync();
+        profile.Controls.Add(closeCodex); stack.Controls.Add(profile);
         UpdateOverview();
     }
 
@@ -211,7 +214,7 @@ internal sealed partial class MainForm
         overviewProfilePath.Text = info?.Path ?? info?.Message ?? "Выполняется обнаружение локального профиля.";
         overviewDbValue.Text = info?.Found == true ? info.DatabaseCount.ToString() : "—";
         overviewUpdatedValue.Text = info?.LastWrite?.ToString("dd.MM.yyyy HH:mm") ?? "—";
-        bool running = IsCodexRunning();
+        bool running = CodexProcessIds().Length != 0;
         overviewCodexValue.Text = running ? "Запущен" : "Закрыт";
         overviewCodexValue.ForeColor = running ? Amber : Green;
     }
@@ -229,7 +232,7 @@ internal sealed partial class MainForm
         (pageTitle.Text,pageSubtitle.Text) = page switch {
             "backup" => ("Резервная копия","Создание переносимого архива Codex и рабочих каталогов"),
             "restore" => ("Восстановление","Перенос чатов, проектов и связей на этот компьютер"),
-            "verify" => ("Проверка архива","SHA-256, структура ZIP и целостность SQLite"),
+            "verify" => ("Проверка архива","SHA-256, структура ZIP, SQLite, JSON и JSONL"),
             "activity" => ("Журнал операций","Локальная история действий программы"),
             _ => ("Обзор","Состояние локального рабочего пространства Codex")
         };
@@ -274,6 +277,8 @@ internal sealed partial class MainForm
                     int width = TextRenderer.MeasureText(nav.Text,nav.Font).Width + nav.Padding.Left;
                     if (width > nav.Width) throw new InvalidOperationException("Clipped navigation: "+nav.Text);
                 }
+                if (key == "overview" && !FindAllButtons(stack).Any(b => b.Enabled && b.Visible && b.Text.Contains("Закрыть Codex")))
+                    throw new InvalidOperationException("Close Codex action unavailable.");
                 if (key == "backup" || key == "restore" || key == "verify") {
                     if (!FindAllButtons(stack).Any(b => b.Enabled && b.Visible && (b.Text.Contains("Создать резервную копию") || b.Text.Contains("Восстановить окружение") || b.Text.Contains("Проверить архив"))))
                         throw new InvalidOperationException("Action unavailable: "+key);
